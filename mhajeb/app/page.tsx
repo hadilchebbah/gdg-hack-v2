@@ -132,7 +132,7 @@ export default function Home() {
               <a href="#about" className="text-sm text-[#364153] hover:text-[#9810FA] py-2 px-2">About</a>
               <a href="#faq" className="text-sm text-[#364153] hover:text-[#9810FA] py-2 px-2">FAQ</a>
               <a href="#contact" className="text-sm text-[#364153] hover:text-[#9810FA] py-2 px-2">Contact</a>
-              <Button size="sm" className="bg-linear-to-r from-[#9810FA] to-[#7F22FE] hover:opacity-90 w-full mt-2">
+              <Button size="sm" className="bg-linear-to-r from-[#9810FA] to-[#7F22FE] hover:opacity-90 w-full mt-2">    
                 Start Now
               </Button>
             </div>
@@ -172,7 +172,7 @@ export default function Home() {
                   size="lg"
                   className="bg-white text-[#8200DB] hover:bg-gray-50 font-semibold" 
                 >
-                  Start Learning Now
+                  <Link href="/learning">Start Learning Now</Link>
                   <ArrowRight className="ml-2 w-5 h-5" />
                 </Button>
                 <Button 
@@ -180,7 +180,7 @@ export default function Home() {
                   variant="outline"
                   className="border-white text-white hover:bg-white/10"
                 >
-                  Watch Demo
+                  <Link href="/learning"> Watch Demo</Link>
                 </Button>
               </div>
 
