@@ -33,6 +33,13 @@ export default function InteractiveLessonSimulation() {
   const [xp, setXp] = useState(0);
   const [streakPoints, setStreakPoints] = useState(0);
   const [showSuccess, setShowSuccess] = useState(false);
+  const [completedChallenges, setCompletedChallenges] = useState<Record<ChallengeType, boolean>>({
+    'drag-drop': false,
+    'mcq': false,
+    'fill-blank': false,
+    'matching': false,
+  });
+  const [allChallengesComplete, setAllChallengesComplete] = useState(false);
 
   // Drag & Drop State
   const [steps, setSteps] = useState<DragStep[]>([
@@ -143,13 +150,23 @@ export default function InteractiveLessonSimulation() {
     setStreakPoints(streakPoints + 1);
     setShowSuccess(true);
     
+    const updatedCompleted = { ...completedChallenges, [currentChallenge]: true };
+    setCompletedChallenges(updatedCompleted);
+    
+    // Check if all challenges are completed
+    const allComplete = Object.values(updatedCompleted).every(v => v);
+    
     setTimeout(() => {
       setShowSuccess(false);
-      // Move to next challenge
-      const challenges: ChallengeType[] = ['drag-drop', 'mcq', 'fill-blank', 'matching'];
-      const nextIndex = (challenges.indexOf(currentChallenge) + 1) % challenges.length;
-      setCurrentChallenge(challenges[nextIndex]);
-      resetChallenges();
+      if (allComplete) {
+        setAllChallengesComplete(true);
+      } else {
+        // Move to next challenge
+        const challenges: ChallengeType[] = ['drag-drop', 'mcq', 'fill-blank', 'matching'];
+        const nextIndex = (challenges.indexOf(currentChallenge) + 1) % challenges.length;
+        setCurrentChallenge(challenges[nextIndex]);
+        resetChallenges();
+      }
     }, 2000);
   };
 
@@ -174,7 +191,140 @@ export default function InteractiveLessonSimulation() {
 
   return (
     <div className="min-h-screen bg-linear-to-br from-purple-50 to-blue-50">
-      {/* Header with Stats */}
+      {/* Results Screen */}
+      {allChallengesComplete && (
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+          <Card className="max-w-2xl w-full border-4 border-[#9810FA] shadow-2xl">
+            <CardContent className="p-8 sm:p-12">
+              {/* Success Animation */}
+              <div className="text-center mb-8">
+                <div className="text-8xl mb-4 animate-bounce">🎉</div>
+                <h2 className="text-4xl sm:text-5xl font-bold text-gray-900 mb-2">
+                  Congratulations!
+                </h2>
+                <p className="text-xl text-gray-600">
+                  You&apos;ve completed all challenges!
+                </p>
+              </div>
+
+              {/* Stats Cards */}
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 mb-8">
+                <Card className="bg-yellow-50 border-2 border-yellow-300">
+                  <CardContent className="p-4 text-center">
+                    <p className="text-3xl font-bold text-yellow-600 mb-1">{xp}</p>
+                    <p className="text-xs text-gray-600">Total XP</p>
+                  </CardContent>
+                </Card>
+                <Card className="bg-red-50 border-2 border-red-300">
+                  <CardContent className="p-4 text-center">
+                    <p className="text-3xl font-bold text-red-600 mb-1">{streakPoints}</p>
+                    <p className="text-xs text-gray-600">Streak</p>
+                  </CardContent>
+                </Card>
+                <Card className="bg-green-50 border-2 border-green-300">
+                  <CardContent className="p-4 text-center">
+                    <p className="text-3xl font-bold text-green-600 mb-1">4/4</p>
+                    <p className="text-xs text-gray-600">Completed</p>
+                  </CardContent>
+                </Card>
+                <Card className="bg-blue-50 border-2 border-blue-300">
+                  <CardContent className="p-4 text-center">
+                    <p className="text-3xl font-bold text-blue-600 mb-1">{Math.floor(xp / 100) + 1}</p>
+                    <p className="text-xs text-gray-600">Level</p>
+                  </CardContent>
+                </Card>
+                <Card className="bg-purple-50 border-2 border-purple-300">
+                  <CardContent className="p-4 text-center">
+                    <p className="text-3xl font-bold text-purple-600 mb-1">{Math.round((4 / 4) * 100)}%</p>
+                    <p className="text-xs text-gray-600">Progress</p>
+                  </CardContent>
+                </Card>
+                <Card className="bg-pink-50 border-2 border-pink-300">
+                  <CardContent className="p-4 text-center">
+                    <p className="text-3xl font-bold text-pink-600 mb-1">S</p>
+                    <p className="text-xs text-gray-600">Rank</p>
+                  </CardContent>
+                </Card>
+              </div>
+
+              {/* Challenge Completion List */}
+              <div className="mb-8">
+                <h3 className="font-bold text-gray-900 mb-4 text-lg">Challenges Completed</h3>
+                <div className="space-y-3">
+                  <div className="flex items-center gap-3 p-3 bg-green-50 rounded-lg border-2 border-green-300">
+                    <CheckCircle className="w-6 h-6 text-green-600 flex-shrink-0" />
+                    <span className="font-medium text-gray-900">🎯 Drag & Drop</span>
+                    <span className="ml-auto text-green-600 font-bold">+100 XP</span>
+                  </div>
+                  <div className="flex items-center gap-3 p-3 bg-green-50 rounded-lg border-2 border-green-300">
+                    <CheckCircle className="w-6 h-6 text-green-600 flex-shrink-0" />
+                    <span className="font-medium text-gray-900">❓ Multiple Choice</span>
+                    <span className="ml-auto text-green-600 font-bold">+150 XP</span>
+                  </div>
+                  <div className="flex items-center gap-3 p-3 bg-green-50 rounded-lg border-2 border-green-300">
+                    <CheckCircle className="w-6 h-6 text-green-600 flex-shrink-0" />
+                    <span className="font-medium text-gray-900">✏️ Fill in the Blank</span>
+                    <span className="ml-auto text-green-600 font-bold">+120 XP</span>
+                  </div>
+                  <div className="flex items-center gap-3 p-3 bg-green-50 rounded-lg border-2 border-green-300">
+                    <CheckCircle className="w-6 h-6 text-green-600 flex-shrink-0" />
+                    <span className="font-medium text-gray-900">🔗 Matching</span>
+                    <span className="ml-auto text-green-600 font-bold">+130 XP</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Achievement Badges */}
+              <div className="mb-8">
+                <h3 className="font-bold text-gray-900 mb-4 text-lg">Achievements Unlocked</h3>
+                <div className="grid grid-cols-3 gap-3">
+                  <div className="bg-yellow-100 border-2 border-yellow-400 rounded-lg p-4 text-center">
+                    <div className="text-3xl mb-2">🏆</div>
+                    <p className="text-xs font-semibold text-yellow-900">Perfect Run</p>
+                  </div>
+                  <div className="bg-red-100 border-2 border-red-400 rounded-lg p-4 text-center">
+                    <div className="text-3xl mb-2">🔥</div>
+                    <p className="text-xs font-semibold text-red-900">On Fire!</p>
+                  </div>
+                  <div className="bg-purple-100 border-2 border-purple-400 rounded-lg p-4 text-center">
+                    <div className="text-3xl mb-2">⭐</div>
+                    <p className="text-xs font-semibold text-purple-900">Star Learner</p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Action Buttons */}
+              <div className="flex flex-col sm:flex-row gap-4">
+                <Button
+                  onClick={() => {
+                    setAllChallengesComplete(false);
+                    setXp(0);
+                    setStreakPoints(0);
+                    setCurrentChallenge('drag-drop');
+                    setCompletedChallenges({
+                      'drag-drop': false,
+                      'mcq': false,
+                      'fill-blank': false,
+                      'matching': false,
+                    });
+                    resetChallenges();
+                  }}
+                  className="flex-1 bg-linear-to-r from-[#9810FA] to-[#7F22FE] text-white font-bold py-3"
+                >
+                  Try Again
+                </Button>
+                <Link href="/learning" className="flex-1">
+                  <Button className="w-full bg-gray-200 text-gray-900 hover:bg-gray-300 font-bold py-3">
+                    Back to Learning
+                  </Button>
+                </Link>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      )}
+
+      {/* Original Content */}
       <div className="bg-white border-b shadow-md sticky top-0 z-40">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 py-4">
           <div className="flex items-center justify-between mb-4">
@@ -447,16 +597,50 @@ export default function InteractiveLessonSimulation() {
 
         {/* Challenge Navigation */}
         <div className="flex items-center justify-between mb-8">
-          <p className="text-sm text-gray-600">
-            Challenge {['drag-drop', 'mcq', 'fill-blank', 'matching'].indexOf(currentChallenge) + 1} / 4
-          </p>
+          <div className="flex items-center gap-4">
+            <p className="text-sm text-gray-600">
+              Challenge {['drag-drop', 'mcq', 'fill-blank', 'matching'].indexOf(currentChallenge) + 1} / 4
+            </p>
+            <button
+              onClick={() => {
+                const challenges: ChallengeType[] = ['drag-drop', 'mcq', 'fill-blank', 'matching'];
+                const currentIdx = challenges.indexOf(currentChallenge);
+                const prevIdx = currentIdx === 0 ? challenges.length - 1 : currentIdx - 1;
+                setCurrentChallenge(challenges[prevIdx]);
+                resetChallenges();
+              }}
+              className="flex items-center gap-2 px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors font-medium"
+            >
+              ← Previous
+            </button>
+            <button
+              onClick={() => {
+                const challenges: ChallengeType[] = ['drag-drop', 'mcq', 'fill-blank', 'matching'];
+                const currentIdx = challenges.indexOf(currentChallenge);
+                const nextIdx = (currentIdx + 1) % challenges.length;
+                setCurrentChallenge(challenges[nextIdx]);
+                resetChallenges();
+              }}
+              className="flex items-center gap-2 px-4 py-2 bg-linear-to-r from-[#9810FA] to-[#7F22FE] text-white rounded-lg hover:opacity-90 transition-opacity font-medium"
+            >
+              Next →
+            </button>
+          </div>
           <div className="flex gap-2">
             {['drag-drop', 'mcq', 'fill-blank', 'matching'].map((challenge, idx) => (
-              <div
+              <button
                 key={challenge}
-                className={`w-3 h-3 rounded-full ${
-                  challenge === currentChallenge ? 'bg-[#9810FA]' : 'bg-gray-300'
+                onClick={() => {
+                  const challenges: ChallengeType[] = ['drag-drop', 'mcq', 'fill-blank', 'matching'];
+                  setCurrentChallenge(challenges[idx]);
+                  resetChallenges();
+                }}
+                className={`w-4 h-4 rounded-full transition-all transform hover:scale-125 cursor-pointer ${
+                  challenge === currentChallenge 
+                    ? 'bg-[#9810FA] w-6 h-6' 
+                    : 'bg-gray-300 hover:bg-gray-400'
                 }`}
+                title={`Challenge ${idx + 1}`}
               />
             ))}
           </div>

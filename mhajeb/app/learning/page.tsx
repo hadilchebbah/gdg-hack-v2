@@ -152,6 +152,26 @@ export default function LearningDashboard() {
 
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+        {/* Quick Access Buttons */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-12">
+          <Link href="/learning/lessons">
+            <Card className="bg-linear-to-r from-purple-100 to-purple-50 border-2 border-purple-300 cursor-pointer hover:shadow-lg transition-shadow h-full">
+              <CardContent className="p-6">
+                <h3 className="text-lg font-bold text-gray-900 mb-2">📚 Learn Algorithms</h3>
+                <p className="text-gray-700 text-sm">Comprehensive lessons on searching, sorting, and more</p>
+              </CardContent>
+            </Card>
+          </Link>
+          <Link href="/interactive">
+            <Card className="bg-linear-to-r from-yellow-100 to-yellow-50 border-2 border-yellow-300 cursor-pointer hover:shadow-lg transition-shadow h-full">
+              <CardContent className="p-6">
+                <h3 className="text-lg font-bold text-gray-900 mb-2">🎮 Interactive Challenges</h3>
+                <p className="text-gray-700 text-sm">Test your skills with drag-drop, MCQ, and more</p>
+              </CardContent>
+            </Card>
+          </Link>
+        </div>
+
         {/* Page Header */}
         <div className="mb-12">
           <h1 className="text-4xl sm:text-5xl font-bold text-gray-900 mb-2">
