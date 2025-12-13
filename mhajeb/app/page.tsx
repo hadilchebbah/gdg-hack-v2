@@ -365,6 +365,12 @@ export default function Home() {
             </Button>
             <Button 
               size="lg"
+              className="bg-[#FFDF20] text-gray-900 hover:bg-yellow-300 font-semibold"
+            >
+              <Link href="/interactive"> Try Interactive Demo</Link>
+            </Button>
+            <Button 
+              size="lg"
               variant="outline"
               className="border-white text-white hover:bg-white/10"
             >
