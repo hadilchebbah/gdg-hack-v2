@@ -1,12 +1,18 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
-import { ChevronLeft, Play, Pause, SkipBack, SkipForward, CheckCircle, AlertCircle } from 'lucide-react';
+import { ChevronLeft, CheckCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 
-interface Lesson {
+interface Step {
+  id: number;
+  text: string;
+  emoji: string;
+}
+
+interface LessonData {
   id: number;
   title: string;
   description: string;
@@ -15,62 +21,30 @@ interface Lesson {
   content: string;
   pseudoCode: string;
   visualization: string;
-  challenges: Challenge[];
+  steps: Step[];
+  correctOrder: number[];
 }
 
-interface Challenge {
-  id: number;
-  type: 'trace' | 'predict' | 'code' | 'complexity';
-  question: string;
-  options?: string[];
-  correctAnswer?: string | number;
-}
-
-const lessons: Lesson[] = [
+const allLessons: LessonData[] = [
   {
     id: 1,
     title: 'Linear Search',
     description: 'Search for an element by checking each item one by one',
     category: 'Searching',
     difficulty: 'Beginner',
-    content: `Linear Search is the simplest searching algorithm. It works by comparing the target element with each element in the array until it finds a match or reaches the end.
-    
-How it works:
-1. Start from the first element
-2. Compare with the target value
-3. If match found, return the index
-4. If not, move to the next element
-5. Repeat until found or end of array
-
-Real-world example: Looking for a specific name in an unsorted list by checking each one`,
-    pseudoCode: `function linearSearch(arr, target):
-  for i = 0 to length(arr) - 1:
-    if arr[i] == target:
-      return i
-  return -1`,
-    visualization: `[1] [3] [5] [7] [9]
-  ↓
-  Target: 7
-  Check 1? No
-  Check 3? No
-  Check 5? No
-  Check 7? YES! Found at index 3`,
-    challenges: [
-      {
-        id: 1,
-        type: 'trace',
-        question: 'Trace linear search for [2, 4, 6, 8] searching for 6. How many comparisons?',
-        options: ['1', '2', '3', '4'],
-        correctAnswer: 2
-      },
-      {
-        id: 2,
-        type: 'complexity',
-        question: 'What is the time complexity of Linear Search?',
-        options: ['O(1)', 'O(log n)', 'O(n)', 'O(n²)'],
-        correctAnswer: 2
-      }
-    ]
+    content: 'Linear Search checks each element sequentially until finding the target.',
+    pseudoCode: `for i = 0 to length(arr) - 1:
+  if arr[i] == target:
+    return i
+return -1`,
+    visualization: '[1] [3] [5] [7] [9]\nCheck each: 1? No, 3? No, 5? No, 7? YES!',
+    steps: [
+      { id: 1, text: 'Start from first element', emoji: '📍' },
+      { id: 2, text: 'Compare with target', emoji: '🔍' },
+      { id: 3, text: 'Move to next element', emoji: '➡️' },
+      { id: 4, text: 'Return index if found', emoji: '✅' },
+    ],
+    correctOrder: [1, 2, 3, 4],
   },
   {
     id: 2,
@@ -78,53 +52,21 @@ Real-world example: Looking for a specific name in an unsorted list by checking 
     description: 'Efficiently search sorted data by dividing the search space in half',
     category: 'Searching',
     difficulty: 'Intermediate',
-    content: `Binary Search is a much faster searching algorithm that works on SORTED arrays. It works by repeatedly dividing the search interval in half.
-
-How it works:
-1. Compare target with middle element
-2. If equal, return the middle index
-3. If target is smaller, search left half
-4. If target is larger, search right half
-5. Repeat until found or array is empty
-
-Key requirement: Array MUST be sorted!
-
-Real-world example: Finding a word in a dictionary (words are alphabetically sorted)`,
-    pseudoCode: `function binarySearch(arr, target):
-  left = 0, right = length(arr) - 1
-  while left <= right:
-    mid = (left + right) / 2
-    if arr[mid] == target:
-      return mid
-    else if arr[mid] < target:
-      left = mid + 1
-    else:
-      right = mid - 1
-  return -1`,
-    visualization: `[1] [3] [5] [7] [9] [11] [13]
-         ↓ (mid)
-  Target: 11
-  Check 7? Too small, search right half
-  
-  [9] [11] [13]
-       ↓ (mid)
-  Check 11? FOUND!`,
-    challenges: [
-      {
-        id: 1,
-        type: 'trace',
-        question: 'Using binary search on [1,3,5,7,9,11,13], finding 11. How many comparisons?',
-        options: ['1', '2', '3', '4'],
-        correctAnswer: 1
-      },
-      {
-        id: 2,
-        type: 'complexity',
-        question: 'What is the time complexity of Binary Search?',
-        options: ['O(n)', 'O(log n)', 'O(n²)', 'O(1)'],
-        correctAnswer: 1
-      }
-    ]
+    content: 'Binary Search works on sorted arrays by repeatedly dividing the search space.',
+    pseudoCode: `left = 0, right = length(arr) - 1
+while left <= right:
+  mid = (left + right) / 2
+  if arr[mid] == target:
+    return mid`,
+    visualization: '[1] [3] [5] [7] [9] [11] [13]\nCheck middle, eliminate half, repeat',
+    steps: [
+      { id: 1, text: 'Set left and right pointers', emoji: '◀️▶️' },
+      { id: 2, text: 'Find middle element', emoji: '🎯' },
+      { id: 3, text: 'Compare with target', emoji: '⚖️' },
+      { id: 4, text: 'Eliminate half of search space', emoji: '❌' },
+      { id: 5, text: 'Return index if found', emoji: '✅' },
+    ],
+    correctOrder: [1, 2, 3, 4, 5],
   },
   {
     id: 3,
@@ -132,55 +74,19 @@ Real-world example: Finding a word in a dictionary (words are alphabetically sor
     description: 'Sort array by repeatedly swapping adjacent elements',
     category: 'Sorting',
     difficulty: 'Beginner',
-    content: `Bubble Sort is a simple sorting algorithm that repeatedly steps through the list, compares adjacent elements and swaps them if they are in the wrong order.
-
-How it works:
-1. Compare first two elements
-2. Swap if first > second
-3. Move to next pair
-4. Repeat steps 1-3 until end of array
-5. After each pass, largest element "bubbles" to the end
-6. Repeat for remaining unsorted portion
-
-Why "Bubble"? Large elements bubble up to the end like bubbles in water!
-
-Real-world example: Simple but slow way to sort playing cards`,
-    pseudoCode: `function bubbleSort(arr):
-  n = length(arr)
-  for i = 0 to n - 1:
-    for j = 0 to n - i - 2:
-      if arr[j] > arr[j + 1]:
-        swap(arr[j], arr[j + 1])
-  return arr`,
-    visualization: `Initial: [5] [2] [8] [1]
-
-Pass 1:
-[2] [5] [8] [1]  (swap 5,2)
-[2] [5] [1] [8]  (swap 8,1)
-            ↑ Largest element in place
-
-Pass 2:
-[2] [1] [5] [8]  (swap 5,1)
-        ↑ Second largest in place
-
-Pass 3:
-[1] [2] [5] [8]  Sorted!`,
-    challenges: [
-      {
-        id: 1,
-        type: 'trace',
-        question: 'How many swaps needed to bubble sort [3,1,2] to [1,2,3]?',
-        options: ['2', '3', '4', '5'],
-        correctAnswer: 1
-      },
-      {
-        id: 2,
-        type: 'complexity',
-        question: 'What is the worst-case time complexity of Bubble Sort?',
-        options: ['O(n)', 'O(log n)', 'O(n²)', 'O(n log n)'],
-        correctAnswer: 2
-      }
-    ]
+    content: 'Bubble Sort repeatedly steps through the list and swaps adjacent elements if they are in wrong order.',
+    pseudoCode: `for i = 0 to n - 1:
+  for j = 0 to n - i - 2:
+    if arr[j] > arr[j + 1]:
+      swap(arr[j], arr[j + 1])`,
+    visualization: '[5] [2] [8] [1]\n[2] [5] [1] [8] (after first pass)',
+    steps: [
+      { id: 1, text: 'Compare adjacent elements', emoji: '🔄' },
+      { id: 2, text: 'Swap if in wrong order', emoji: '🔀' },
+      { id: 3, text: 'Move to next pair', emoji: '➡️' },
+      { id: 4, text: 'Repeat until sorted', emoji: '🔁' },
+    ],
+    correctOrder: [1, 2, 3, 4],
   },
   {
     id: 4,
@@ -188,340 +94,421 @@ Pass 3:
     description: 'Fast sorting using divide-and-conquer with pivot element',
     category: 'Sorting',
     difficulty: 'Advanced',
-    content: `Quick Sort is a highly efficient sorting algorithm that uses the divide-and-conquer approach. It selects a pivot element and partitions the array around it.
-
-How it works:
-1. Select a pivot element
-2. Partition: move smaller elements left, larger right
-3. Recursively sort left partition
-4. Recursively sort right partition
-5. Combine (already sorted in place!)
-
-Advantages:
-- Very fast on average
-- Space efficient (sorts in place)
-- Used in many real systems
-
-Why it's fast: Reduces problem size by 2 each time = O(n log n)`,
+    content: 'Quick Sort selects a pivot and partitions array around it, then recursively sorts.',
     pseudoCode: `function quickSort(arr, low, high):
   if low < high:
     pivotIndex = partition(arr, low, high)
     quickSort(arr, low, pivotIndex - 1)
-    quickSort(arr, pivotIndex + 1, high)
-  return arr
-
-function partition(arr, low, high):
-  pivot = arr[high]
-  i = low - 1
-  for j = low to high - 1:
-    if arr[j] < pivot:
-      i = i + 1
-      swap(arr[i], arr[j])
-  swap(arr[i + 1], arr[high])
-  return i + 1`,
-    visualization: `Initial: [5] [2] [8] [1] [9]
-         
-Pivot = 9
-After partition: [5] [2] [8] [1] | [9]
-                 ↑ smaller    ↑ larger
-
-Continue recursively on left side...
-[1] [2] [5] [8] [9]  Final sorted array`,
-    challenges: [
-      {
-        id: 1,
-        type: 'trace',
-        question: 'In Quick Sort with pivot 5, which numbers go to the left of pivot?',
-        options: ['All numbers', 'Numbers < 5', 'Numbers > 5', 'Only 1'],
-        correctAnswer: 1
-      },
-      {
-        id: 2,
-        type: 'complexity',
-        question: 'What is the average-case time complexity of Quick Sort?',
-        options: ['O(n²)', 'O(n log n)', 'O(n)', 'O(log n)'],
-        correctAnswer: 1
-      }
-    ]
+    quickSort(arr, pivotIndex + 1, high)`,
+    visualization: '[5] [2] [8] [1] [9]\nPivot 8: [5,2,1] [8] [9]',
+    steps: [
+      { id: 1, text: 'Select pivot element', emoji: '🎯' },
+      { id: 2, text: 'Partition array', emoji: '📊' },
+      { id: 3, text: 'Recursively sort left', emoji: '⬅️' },
+      { id: 4, text: 'Recursively sort right', emoji: '➡️' },
+    ],
+    correctOrder: [1, 2, 3, 4],
   },
   {
     id: 5,
+    title: 'Merge Sort',
+    description: 'Divide array in half, sort each half, then merge them',
+    category: 'Sorting',
+    difficulty: 'Intermediate',
+    content: 'Merge Sort uses divide-and-conquer to efficiently sort by splitting and merging.',
+    pseudoCode: `function mergeSort(arr):
+  if length(arr) <= 1:
+    return arr
+  mid = length(arr) / 2
+  left = mergeSort(arr[0:mid])
+  right = mergeSort(arr[mid:])
+  return merge(left, right)`,
+    visualization: '[5] [2] [8] [1]\n[2] [5] [1] [8] → [1] [2] [5] [8]',
+    steps: [
+      { id: 1, text: 'Divide array into halves', emoji: '✂️' },
+      { id: 2, text: 'Recursively sort left half', emoji: '⬅️' },
+      { id: 3, text: 'Recursively sort right half', emoji: '➡️' },
+      { id: 4, text: 'Merge sorted halves', emoji: '🔗' },
+    ],
+    correctOrder: [1, 2, 3, 4],
+  },
+  {
+    id: 6,
     title: 'Fibonacci Sequence',
     description: 'Generate sequence where each number is sum of previous two',
     category: 'Dynamic Programming',
     difficulty: 'Intermediate',
-    content: `Fibonacci is a famous sequence where each number is the sum of the two previous numbers. It appears in nature (flower petals, spiral shells) and computing.
-
-Sequence: 0, 1, 1, 2, 3, 5, 8, 13, 21, 34...
-
-Three approaches:
-1. Recursive (slow) - recalculates same values many times
-2. Dynamic Programming (fast) - stores computed values
-3. Iterative (simple) - builds sequence step by step
-
-Why DP is better:
-- Recursive fib(5) calls fib(3) three times - waste!
-- DP remembers fib(3) result and reuses it`,
-    pseudoCode: `// Recursive (slow)
-function fib(n):
+    content: 'Fibonacci uses memoization to avoid recalculating the same values.',
+    pseudoCode: `function fib(n, memo={}):
+  if n in memo:
+    return memo[n]
   if n <= 1:
     return n
-  return fib(n-1) + fib(n-2)
-
-// Dynamic Programming (fast)
-function fibDP(n):
-  dp = array of size n+1
-  dp[0] = 0, dp[1] = 1
-  for i = 2 to n:
-    dp[i] = dp[i-1] + dp[i-2]
-  return dp[n]`,
-    visualization: `Recursive Tree for fib(5):
-        fib(5)
-       /      \\
-    fib(4)    fib(3)
-    /   \\      /   \\
-fib(3) fib(2) fib(2) fib(1)
-  ↑                    ↑
-Notice fib(3) calculated twice!
-
-DP Approach:
-dp[0]=0, dp[1]=1
-dp[2]=1, dp[3]=2, dp[4]=3, dp[5]=5
-Each calculated only once!`,
-    challenges: [
-      {
-        id: 1,
-        type: 'predict',
-        question: 'What is the 7th Fibonacci number? (starting with 0,1)',
-        options: ['8', '10', '13', '21'],
-        correctAnswer: 2
-      },
-      {
-        id: 2,
-        type: 'complexity',
-        question: 'Time complexity of recursive Fibonacci fib(n)?',
-        options: ['O(n)', 'O(2^n)', 'O(log n)', 'O(n²)'],
-        correctAnswer: 1
-      }
-    ]
-  }
+  memo[n] = fib(n-1, memo) + fib(n-2, memo)
+  return memo[n]`,
+    visualization: 'fib(5) = 5\nfib(6) = 8\nfib(7) = 13\nSequence: 0,1,1,2,3,5,8,13...',
+    steps: [
+      { id: 1, text: 'Check if value cached', emoji: '💾' },
+      { id: 2, text: 'Handle base case (n<=1)', emoji: '🏁' },
+      { id: 3, text: 'Calculate fib(n-1)', emoji: '➖' },
+      { id: 4, text: 'Calculate fib(n-2)', emoji: '➖' },
+      { id: 5, text: 'Cache and return sum', emoji: '✅' },
+    ],
+    correctOrder: [1, 2, 3, 4, 5],
+  },
+  {
+    id: 7,
+    title: 'Depth-First Search (DFS)',
+    description: 'Explore graph by going deep before going wide',
+    category: 'Graph Algorithms',
+    difficulty: 'Intermediate',
+    content: 'DFS uses a stack to explore vertices as far as possible before backtracking.',
+    pseudoCode: `function dfs(vertex, visited=set()):
+  visited.add(vertex)
+  for neighbor in graph[vertex]:
+    if neighbor not in visited:
+      dfs(neighbor, visited)
+  return visited`,
+    visualization: 'Start at A → B → D → E → Backtrack to C',
+    steps: [
+      { id: 1, text: 'Mark vertex as visited', emoji: '✔️' },
+      { id: 2, text: 'Explore first unvisited neighbor', emoji: '🔍' },
+      { id: 3, text: 'Recursively explore neighbors', emoji: '🔄' },
+      { id: 4, text: 'Backtrack when no unvisited neighbors', emoji: '↩️' },
+    ],
+    correctOrder: [1, 2, 3, 4],
+  },
+  {
+    id: 8,
+    title: 'Breadth-First Search (BFS)',
+    description: 'Explore graph by visiting neighbors level by level',
+    category: 'Graph Algorithms',
+    difficulty: 'Intermediate',
+    content: 'BFS uses a queue to explore vertices level by level before going deeper.',
+    pseudoCode: `function bfs(start, graph):
+  queue = [start]
+  visited = {start}
+  while queue is not empty:
+    vertex = queue.dequeue()
+    for neighbor in graph[vertex]:
+      if neighbor not in visited:
+        queue.enqueue(neighbor)
+        visited.add(neighbor)`,
+    visualization: 'Level 0: A\nLevel 1: B, C\nLevel 2: D, E, F',
+    steps: [
+      { id: 1, text: 'Enqueue starting vertex', emoji: '⬅️' },
+      { id: 2, text: 'Dequeue vertex from queue', emoji: '➡️' },
+      { id: 3, text: 'Enqueue unvisited neighbors', emoji: '👥' },
+      { id: 4, text: 'Repeat until queue empty', emoji: '🔁' },
+    ],
+    correctOrder: [1, 2, 3, 4],
+  },
+  {
+    id: 9,
+    title: 'Dijkstra Algorithm',
+    description: 'Find shortest path in weighted graph',
+    category: 'Graph Algorithms',
+    difficulty: 'Advanced',
+    content: 'Dijkstra finds the shortest path using greedy approach and priority queue.',
+    pseudoCode: `function dijkstra(start, graph):
+  distances = {v: infinity for v in graph}
+  distances[start] = 0
+  while unvisited vertices:
+    current = vertex with min distance
+    for neighbor in graph[current]:
+      new_distance = distances[current] + weight
+      if new_distance < distances[neighbor]:
+        distances[neighbor] = new_distance`,
+    visualization: 'Start: A(0) → B(5), C(2) → D(8), E(7)',
+    steps: [
+      { id: 1, text: 'Initialize distances to infinity', emoji: '∞' },
+      { id: 2, text: 'Set start distance to 0', emoji: '0️⃣' },
+      { id: 3, text: 'Select unvisited vertex with min distance', emoji: '⭐' },
+      { id: 4, text: 'Update neighbor distances', emoji: '📈' },
+      { id: 5, text: 'Repeat until all visited', emoji: '🔁' },
+    ],
+    correctOrder: [1, 2, 3, 4, 5],
+  },
+  {
+    id: 10,
+    title: 'Dynamic Programming: Knapsack',
+    description: 'Maximize value within weight constraint',
+    category: 'Dynamic Programming',
+    difficulty: 'Advanced',
+    content: 'Knapsack Problem solves the optimization of selecting items with max value.',
+    pseudoCode: `function knapsack(weights, values, capacity):
+  dp = array of size capacity + 1
+  for item in items:
+    for w from capacity down to weight[item]:
+      dp[w] = max(dp[w], dp[w-weight] + value)
+  return dp[capacity]`,
+    visualization: 'Items: (w:2,v:3), (w:3,v:4), (w:4,v:5)\nCapacity: 5 → Max value: 7',
+    steps: [
+      { id: 1, text: 'Create DP array', emoji: '📊' },
+      { id: 2, text: 'Iterate through items', emoji: '📦' },
+      { id: 3, text: 'For each weight capacity', emoji: '⚖️' },
+      { id: 4, text: 'Calculate max value', emoji: '💰' },
+      { id: 5, text: 'Return optimal value', emoji: '✅' },
+    ],
+    correctOrder: [1, 2, 3, 4, 5],
+  },
 ];
 
-export default function AlgorithmLessons() {
-  const [selectedLesson, setSelectedLesson] = useState<Lesson | null>(null);
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [currentChallengeIndex, setCurrentChallengeIndex] = useState(0);
-  const [answeredChallenges, setAnsweredChallenges] = useState<Record<number, number | string>>({});
-  const [lessonProgress, setLessonProgress] = useState<Record<number, number>>({});
+export default function LessonsPage() {
+  const initialized = useRef(false);
+  const [lessonList, setLessonList] = useState(true);
+  const [selectedLesson, setSelectedLesson] = useState<LessonData | null>(null);
+  const [currentSteps, setCurrentSteps] = useState<Step[]>([]);
+  const [draggedStep, setDraggedStep] = useState<Step | null>(null);
+  const [showResult, setShowResult] = useState(false);
+  const [isCorrect, setIsCorrect] = useState(false);
+  const [completedLessons, setCompletedLessons] = useState<number[]>([]);
+  const [currentTabIndex, setCurrentTabIndex] = useState(0);
 
-  const handleLessonSelect = (lesson: Lesson) => {
+  // Load completed lessons from localStorage on mount
+  useEffect(() => {
+    if (!initialized.current) {
+      const saved = localStorage.getItem('completedLessons');
+      if (saved) {
+        try {
+          setCompletedLessons(JSON.parse(saved));
+        } catch {
+          // Silently handle JSON parse errors
+        }
+      }
+      initialized.current = true;
+    }
+  }, []);
+
+  // Save completed lessons to localStorage whenever they change
+  useEffect(() => {
+    if (initialized.current) {
+      localStorage.setItem('completedLessons', JSON.stringify(completedLessons));
+    }
+  }, [completedLessons]);
+
+  const handleStartLesson = (lesson: LessonData) => {
     setSelectedLesson(lesson);
-    setIsPlaying(true);
-    setCurrentChallengeIndex(0);
-    setAnsweredChallenges({});
+    setLessonList(false);
+    setCurrentSteps(JSON.parse(JSON.stringify(lesson.steps)));
+    setShowResult(false);
+    setCurrentTabIndex(0);
   };
 
-  const handleAnswer = (challengeId: number, answer: number | string) => {
-    setAnsweredChallenges({ ...answeredChallenges, [challengeId]: answer });
+  const handleDragStart = (step: Step) => {
+    setDraggedStep(step);
   };
 
-  const handleNextChallenge = () => {
-    if (selectedLesson && currentChallengeIndex < selectedLesson.challenges.length - 1) {
-      setCurrentChallengeIndex(currentChallengeIndex + 1);
-    } else {
-      setLessonProgress({
-        ...lessonProgress,
-        [selectedLesson?.id || 0]: 100
-      });
-      setSelectedLesson(null);
-      setIsPlaying(false);
+  const handleDragOver = (e: React.DragEvent) => {
+    e.preventDefault();
+  };
+
+  const handleDrop = (targetStep: Step) => {
+    if (!draggedStep || draggedStep.id === targetStep.id) return;
+
+    const draggedIdx = currentSteps.findIndex(s => s.id === draggedStep.id);
+    const targetIdx = currentSteps.findIndex(s => s.id === targetStep.id);
+
+    const newSteps = [...currentSteps];
+    [newSteps[draggedIdx], newSteps[targetIdx]] = [newSteps[targetIdx], newSteps[draggedIdx]];
+
+    setCurrentSteps(newSteps);
+    setDraggedStep(null);
+  };
+
+  const handleSubmit = () => {
+    const currentOrder = currentSteps.map(s => s.id);
+    const correct = JSON.stringify(currentOrder) === JSON.stringify(selectedLesson!.correctOrder);
+    setIsCorrect(correct);
+    setShowResult(true);
+
+    if (correct) {
+      setCompletedLessons([...completedLessons, selectedLesson!.id]);
     }
   };
 
-  const currentLesson = selectedLesson;
-  const currentChallenge = currentLesson?.challenges[currentChallengeIndex];
+  const handleNextLesson = () => {
+    if (!selectedLesson) return;
+    const currentIdx = allLessons.findIndex(l => l.id === selectedLesson.id);
+    if (currentIdx < allLessons.length - 1) {
+      handleStartLesson(allLessons[currentIdx + 1]);
+    } else {
+      setLessonList(true);
+      setSelectedLesson(null);
+    }
+  };
 
-  if (selectedLesson && isPlaying) {
+  const handleReset = () => {
+    if (selectedLesson) {
+      setCurrentSteps(JSON.parse(JSON.stringify(selectedLesson.steps)));
+      setShowResult(false);
+    }
+  };
+
+  if (!lessonList && selectedLesson) {
     return (
       <div className="min-h-screen bg-linear-to-br from-purple-50 to-blue-50">
         {/* Header */}
         <div className="bg-white border-b shadow-md sticky top-0 z-40">
           <div className="max-w-5xl mx-auto px-4 sm:px-6 py-4">
-            <div className="flex items-center justify-between mb-4">
-              <button
-                onClick={() => {
-                  setSelectedLesson(null);
-                  setIsPlaying(false);
-                }}
-                className="flex items-center gap-2 text-gray-600 hover:text-[#9810FA] transition-colors"
-              >
-                <ChevronLeft className="w-5 h-5" />
-                <span className="text-sm font-medium">Back to Lessons</span>
-              </button>
-              <h1 className="text-2xl font-bold text-gray-900">{currentLesson.title}</h1>
-              <div className="w-20"></div>
-            </div>
-
-            {/* Progress Bar */}
-            <div className="w-full bg-gray-200 rounded-full h-2">
-              <div
-                className="bg-gradient-to-r from-[#9810FA] to-[#7F22FE] h-2 rounded-full transition-all"
-                style={{
-                  width: `${((currentChallengeIndex + 1) / currentLesson.challenges.length) * 100}%`
-                }}
-              ></div>
-            </div>
+            <button
+              onClick={() => {
+                setLessonList(true);
+                setSelectedLesson(null);
+              }}
+              className="flex items-center gap-2 text-gray-600 hover:text-[#9810FA] mb-4"
+            >
+              <ChevronLeft className="w-5 h-5" />
+              <span className="text-sm font-medium">Back to Lessons</span>
+            </button>
+            <h1 className="text-3xl font-bold text-gray-900 mb-2">{selectedLesson.title}</h1>
+            <p className="text-gray-600">{selectedLesson.description}</p>
           </div>
         </div>
 
-        {/* Content */}
+        {/* Main Content */}
         <main className="max-w-5xl mx-auto px-4 sm:px-6 py-8">
-          {/* Lesson Content Tabs */}
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
-            {/* Left Column - Content */}
-            <div className="lg:col-span-2">
-              <div className="grid grid-cols-3 gap-2 mb-6">
-                <button className="bg-purple-600 text-white px-4 py-2 rounded-lg text-sm font-medium">
-                  Content
-                </button>
-                <button className="bg-gray-200 text-gray-700 px-4 py-2 rounded-lg text-sm font-medium hover:bg-gray-300">
-                  Code
-                </button>
-                <button className="bg-gray-200 text-gray-700 px-4 py-2 rounded-lg text-sm font-medium hover:bg-gray-300">
-                  Visualize
-                </button>
-              </div>
-
-              <Card className="mb-6 border-2 border-purple-200">
-                <CardContent className="p-6">
-                  <h3 className="text-lg font-bold text-gray-900 mb-4">How it works</h3>
-                  <div className="prose prose-sm max-w-none">
-                    {currentLesson.content.split('\n\n').map((paragraph, idx) => (
-                      <p key={idx} className="text-gray-700 mb-4 whitespace-pre-line">
-                        {paragraph}
-                      </p>
-                    ))}
-                  </div>
-                </CardContent>
-              </Card>
-
-              {/* Pseudo Code */}
-              <Card className="border-2 border-blue-200 bg-gray-900 text-white">
-                <CardContent className="p-6">
-                  <h3 className="text-lg font-bold mb-4 flex items-center gap-2">
-                    <span>💻</span> Pseudo Code
-                  </h3>
-                  <pre className="text-sm overflow-x-auto font-mono bg-black/30 p-4 rounded">
-                    {currentLesson.pseudoCode}
-                  </pre>
-                </CardContent>
-              </Card>
-            </div>
-
-            {/* Right Column - Visualization */}
-            <div>
-              <Card className="border-2 border-green-200 sticky top-24">
-                <CardContent className="p-6">
-                  <h3 className="text-lg font-bold text-gray-900 mb-4">Visual Example</h3>
-                  <pre className="text-xs whitespace-pre-wrap font-mono bg-gray-100 p-3 rounded mb-4">
-                    {currentLesson.visualization}
-                  </pre>
-                  <div className="flex gap-2">
-                    <button
-                      onClick={() => setIsPlaying(!isPlaying)}
-                      className="flex-1 bg-purple-600 text-white px-4 py-2 rounded-lg flex items-center justify-center gap-2 hover:bg-purple-700"
-                    >
-                      {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
-                      {isPlaying ? 'Pause' : 'Play'}
-                    </button>
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
+          {/* Info Tabs */}
+          <div className="grid grid-cols-3 gap-2 mb-8">
+            {['Content', 'Code', 'Visualize'].map((tabName, idx) => (
+              <button
+                key={idx}
+                onClick={() => setCurrentTabIndex(idx)}
+                className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+                  currentTabIndex === idx
+                    ? 'bg-linear-to-r from-[#9810FA] to-[#7F22FE] text-white'
+                    : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+                }`}
+              >
+                {tabName}
+              </button>
+            ))}
           </div>
 
-          {/* Challenge Section */}
-          {currentChallenge && (
-            <Card className="border-2 border-orange-200 shadow-lg">
+          {/* Info Section */}
+          <div className="grid md:grid-cols-2 gap-8 mb-8">
+            {/* Left */}
+            <div>
+              {currentTabIndex === 0 && (
+                <Card className="border-2 border-purple-200 mb-6">
+                  <CardContent className="p-6">
+                    <h3 className="text-lg font-bold text-gray-900 mb-3">Explanation</h3>
+                    <p className="text-gray-700 mb-4">{selectedLesson.content}</p>
+                  </CardContent>
+                </Card>
+              )}
+
+              {currentTabIndex === 1 && (
+                <Card className="border-2 border-blue-200">
+                  <CardContent className="p-6">
+                    <h3 className="text-lg font-bold text-gray-900 mb-3">Pseudo Code</h3>
+                    <pre className="bg-gray-900 text-white p-4 rounded font-mono text-sm overflow-x-auto">
+                      {selectedLesson.pseudoCode}
+                    </pre>
+                  </CardContent>
+                </Card>
+              )}
+
+              {currentTabIndex === 2 && (
+                <Card className="border-2 border-green-200">
+                  <CardContent className="p-6">
+                    <h3 className="text-lg font-bold text-gray-900 mb-3">Visualization</h3>
+                    <pre className="bg-gray-100 p-4 rounded text-sm whitespace-pre-wrap">
+                      {selectedLesson.visualization}
+                    </pre>
+                  </CardContent>
+                </Card>
+              )}
+            </div>
+
+            {/* Right - Always Show Visualization */}
+            <Card className="border-2 border-green-200 h-fit">
+              <CardContent className="p-6">
+                <h3 className="text-lg font-bold text-gray-900 mb-3">Visual Example</h3>
+                <pre className="bg-gray-100 p-4 rounded text-sm whitespace-pre-wrap">
+                  {selectedLesson.visualization}
+                </pre>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Drag & Drop Challenge */}
+          {!showResult && (
+            <Card className="border-4 border-orange-300 shadow-lg">
               <CardContent className="p-8">
-                <div className="flex items-center justify-between mb-6">
-                  <h3 className="text-2xl font-bold text-gray-900">
-                    Challenge {currentChallengeIndex + 1} / {currentLesson.challenges.length}
-                  </h3>
-                  <span className="text-sm text-gray-600">
-                    {currentChallenge.type === 'trace' && '🔍 Trace Execution'}
-                    {currentChallenge.type === 'predict' && '🎯 Predict Output'}
-                    {currentChallenge.type === 'complexity' && '⚡ Complexity Analysis'}
-                  </span>
+                <h2 className="text-2xl font-bold text-gray-900 mb-2">Arrange the Steps</h2>
+                <p className="text-gray-600 mb-6">Drag and drop to arrange the algorithm steps in correct order</p>
+
+                <div className="space-y-3 mb-6">
+                  {currentSteps.map((step) => (
+                    <div
+                      key={step.id}
+                      draggable
+                      onDragStart={() => handleDragStart(step)}
+                      onDragOver={handleDragOver}
+                      onDrop={() => handleDrop(step)}
+                      className="bg-linear-to-r from-purple-100 to-purple-50 border-2 border-purple-300 rounded-lg p-4 cursor-grab active:cursor-grabbing hover:shadow-md transition-all"
+                    >
+                      <div className="flex items-center gap-3">
+                        <div className="bg-linear-to-br from-[#9810FA] to-[#7F22FE] rounded-full w-10 h-10 flex items-center justify-center text-white font-bold">
+                          {currentSteps.indexOf(step) + 1}
+                        </div>
+                        <span className="text-gray-800 font-medium flex-1">{step.text}</span>
+                        <span className="text-2xl">{step.emoji}</span>
+                      </div>
+                    </div>
+                  ))}
                 </div>
 
-                <p className="text-lg text-gray-900 mb-6 font-medium">{currentChallenge.question}</p>
+                <Button
+                  onClick={handleSubmit}
+                  className="w-full bg-linear-to-r from-[#9810FA] to-[#7F22FE] text-white font-bold py-3"
+                >
+                  Submit Answer
+                </Button>
+              </CardContent>
+            </Card>
+          )}
 
-                {currentChallenge.options && (
-                  <div className="space-y-3 mb-6">
-                    {currentChallenge.options.map((option, idx) => (
-                      <button
-                        key={idx}
-                        onClick={() => handleAnswer(currentChallenge.id, idx)}
-                        className={`w-full p-4 text-left rounded-lg font-medium transition-all transform hover:scale-105 ${
-                          answeredChallenges[currentChallenge.id] === idx
-                            ? idx === currentChallenge.correctAnswer
-                              ? 'bg-green-100 border-2 border-green-500 text-green-900'
-                              : 'bg-red-100 border-2 border-red-500 text-red-900'
-                            : 'bg-gray-100 border-2 border-gray-300 hover:bg-purple-50'
-                        }`}
+          {/* Results Screen */}
+          {showResult && (
+            <Card className={`border-4 shadow-lg ${isCorrect ? 'border-green-400 bg-green-50' : 'border-red-400 bg-red-50'}`}>
+              <CardContent className="p-8 text-center">
+                {isCorrect ? (
+                  <>
+                    <div className="text-6xl mb-4">🎉</div>
+                    <h2 className="text-3xl font-bold text-green-900 mb-2">Correct!</h2>
+                    <p className="text-green-700 mb-6">You&apos;ve arranged the steps in the correct order!</p>
+                    <div className="flex gap-4 justify-center flex-col sm:flex-row">
+                      <Button
+                        onClick={handleReset}
+                        className="bg-gray-500 text-white hover:bg-gray-600 font-bold py-2"
                       >
-                        <div className="flex items-center gap-3">
-                          <div className="w-6 h-6 rounded-full border-2 flex items-center justify-center text-sm font-bold">
-                            {String.fromCharCode(65 + idx)}
-                          </div>
-                          {option}
-                        </div>
-                      </button>
-                    ))}
-                  </div>
+                        Try Again
+                      </Button>
+                      <Button
+                        onClick={handleNextLesson}
+                        className="bg-linear-to-r from-[#9810FA] to-[#7F22FE] text-white font-bold py-2"
+                      >
+                        {allLessons.findIndex(l => l.id === selectedLesson.id) < allLessons.length - 1
+                          ? 'Next Lesson →'
+                          : 'Back to Lessons'}
+                      </Button>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <div className="text-6xl mb-4">❌</div>
+                    <h2 className="text-3xl font-bold text-red-900 mb-2">Not Quite Right</h2>
+                    <p className="text-red-700 mb-6">The steps aren&apos;t in the correct order yet. Try again!</p>
+                    <Button
+                      onClick={handleReset}
+                      className="bg-red-600 text-white hover:bg-red-700 font-bold py-2 w-full sm:w-auto"
+                    >
+                      Try Again
+                    </Button>
+                  </>
                 )}
-
-                {answeredChallenges[currentChallenge.id] !== undefined && (
-                  <div
-                    className={`mb-6 border-2 rounded-lg p-4 flex items-start gap-3 ${
-                      answeredChallenges[currentChallenge.id] === currentChallenge.correctAnswer
-                        ? 'bg-green-50 border-green-400'
-                        : 'bg-red-50 border-red-400'
-                    }`}
-                  >
-                    {answeredChallenges[currentChallenge.id] === currentChallenge.correctAnswer ? (
-                      <>
-                        <CheckCircle className="w-6 h-6 text-green-600 flex-shrink-0 mt-0.5" />
-                        <div>
-                          <p className="font-semibold text-green-900">Correct! 🎉</p>
-                          <p className="text-sm text-green-700 mt-1">Great understanding! Continue to the next challenge.</p>
-                        </div>
-                      </>
-                    ) : (
-                      <>
-                        <AlertCircle className="w-6 h-6 text-red-600 flex-shrink-0 mt-0.5" />
-                        <div>
-                          <p className="font-semibold text-red-900">Not quite right</p>
-                          <p className="text-sm text-red-700 mt-1">The correct answer is option {String.fromCharCode(65 + (currentChallenge.correctAnswer as number))}. Try the next one!</p>
-                        </div>
-                      </>
-                    )}
-                  </div>
-                )}
-
-                <div className="flex gap-4">
-                  <Button
-                    onClick={handleNextChallenge}
-                    disabled={answeredChallenges[currentChallenge.id] === undefined}
-                    className="flex-1 bg-linear-to-r from-[#9810FA] to-[#7F22FE] text-white"
-                  >
-                    {currentChallengeIndex === currentLesson.challenges.length - 1
-                      ? 'Finish Lesson'
-                      : 'Next Challenge'}
-                    <SkipForward className="w-4 h-4 ml-2" />
-                  </Button>
-                </div>
               </CardContent>
             </Card>
           )}
@@ -530,17 +517,18 @@ export default function AlgorithmLessons() {
     );
   }
 
+  // Lesson List View
   return (
     <div className="min-h-screen bg-linear-to-br from-purple-50 to-white">
       {/* Header */}
-      <div className="bg-white border-b shadow-md sticky top-0 z-40">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4">
+      <div className="bg-white border-b shadow-md">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
           <Link href="/learning" className="flex items-center gap-2 text-gray-600 hover:text-[#9810FA] mb-4">
             <ChevronLeft className="w-5 h-5" />
             <span className="text-sm font-medium">Back to Learning</span>
           </Link>
-          <h1 className="text-3xl sm:text-4xl font-bold text-gray-900">Algorithm Lessons</h1>
-          <p className="text-gray-600 mt-2">Master fundamental algorithms with interactive lessons</p>
+          <h1 className="text-4xl font-bold text-gray-900 mb-2">Algorithm Lessons</h1>
+          <p className="text-gray-600">Master 10 essential algorithms with interactive drag-and-drop ordering</p>
         </div>
       </div>
 
@@ -548,7 +536,7 @@ export default function AlgorithmLessons() {
       <main className="max-w-7xl mx-auto px-4 sm:px-6 py-12">
         {/* Filter Tabs */}
         <div className="flex gap-2 mb-8 overflow-x-auto pb-2">
-          {['All', 'Searching', 'Sorting', 'Dynamic Programming'].map((filter) => (
+          {['All', 'Searching', 'Sorting', 'Graph Algorithms', 'Dynamic Programming'].map((filter) => (
             <button
               key={filter}
               className="px-4 py-2 rounded-full font-medium whitespace-nowrap transition-colors bg-gray-100 text-gray-700 hover:bg-purple-100 hover:text-purple-700"
@@ -560,64 +548,73 @@ export default function AlgorithmLessons() {
 
         {/* Lessons Grid */}
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {lessons.map((lesson) => (
-            <Card
-              key={lesson.id}
-              className="border-2 border-purple-200 hover:shadow-lg transition-all cursor-pointer hover:border-purple-400 hover:scale-105"
-              onClick={() => handleLessonSelect(lesson)}
-            >
-              <CardContent className="p-6">
-                <div className="flex items-start justify-between mb-3">
-                  <div>
-                    <span className="inline-block px-3 py-1 bg-purple-100 text-purple-700 rounded-full text-xs font-semibold mb-2">
-                      {lesson.category}
+          {allLessons.map((lesson) => {
+            const isCompleted = completedLessons.includes(lesson.id);
+            return (
+              <Card
+                key={lesson.id}
+                className={`border-2 cursor-pointer transition-all hover:shadow-lg hover:scale-105 ${
+                  isCompleted
+                    ? 'border-green-400 bg-green-50'
+                    : 'border-purple-200 hover:border-purple-400'
+                }`}
+                onClick={() => handleStartLesson(lesson)}
+              >
+                <CardContent className="p-6">
+                  <div className="flex items-start justify-between mb-3">
+                    <div>
+                      <span className="inline-block px-3 py-1 bg-purple-100 text-purple-700 rounded-full text-xs font-semibold mb-2">
+                        {lesson.category}
+                      </span>
+                      <h3 className="text-xl font-bold text-gray-900">{lesson.title}</h3>
+                    </div>
+                    {isCompleted && (
+                      <CheckCircle className="w-6 h-6 text-green-600 shrink-0" />
+                    )}
+                  </div>
+
+                  <p className="text-gray-600 text-sm mb-4">{lesson.description}</p>
+
+                  <div className="flex items-center justify-between">
+                    <span className={`px-2 py-1 rounded text-xs font-semibold ${
+                      lesson.difficulty === 'Beginner'
+                        ? 'bg-green-100 text-green-700'
+                        : lesson.difficulty === 'Intermediate'
+                        ? 'bg-yellow-100 text-yellow-700'
+                        : 'bg-red-100 text-red-700'
+                    }`}>
+                      {lesson.difficulty}
                     </span>
-                    <h3 className="text-xl font-bold text-gray-900">{lesson.title}</h3>
+                    <span className="text-sm text-gray-600">{lesson.steps.length} steps</span>
                   </div>
-                  <span className={`px-2 py-1 rounded text-xs font-semibold ${
-                    lesson.difficulty === 'Beginner' ? 'bg-green-100 text-green-700' :
-                    lesson.difficulty === 'Intermediate' ? 'bg-yellow-100 text-yellow-700' :
-                    'bg-red-100 text-red-700'
-                  }`}>
-                    {lesson.difficulty}
-                  </span>
-                </div>
-
-                <p className="text-gray-600 text-sm mb-4">{lesson.description}</p>
-
-                <div className="mb-4">
-                  <div className="text-sm text-gray-600 mb-2">Progress</div>
-                  <div className="w-full bg-gray-200 rounded-full h-2">
-                    <div
-                      className="bg-gradient-to-r from-[#9810FA] to-[#7F22FE] h-2 rounded-full"
-                      style={{ width: `${lessonProgress[lesson.id] || 0}%` }}
-                    ></div>
-                  </div>
-                </div>
-
-                <Button className="w-full bg-linear-to-r from-[#9810FA] to-[#7F22FE] text-white gap-2">
-                  <Play className="w-4 h-4" />
-                  Start Lesson
-                </Button>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-
-        {/* Coming Soon */}
-        <div className="mt-16 text-center">
-          <h3 className="text-2xl font-bold text-gray-900 mb-4">More Algorithms Coming Soon!</h3>
-          <div className="grid md:grid-cols-4 gap-4 mt-8">
-            {['Merge Sort', 'Dijkstra', 'DFS/BFS', 'Dynamic Programming'].map((algo) => (
-              <Card key={algo} className="bg-gray-50 border-2 border-dashed border-gray-300">
-                <CardContent className="p-6 text-center">
-                  <p className="font-semibold text-gray-700">{algo}</p>
-                  <p className="text-xs text-gray-500 mt-2">Coming Soon</p>
                 </CardContent>
               </Card>
-            ))}
-          </div>
+            );
+          })}
         </div>
+
+        {/* Progress Section */}
+        <Card className="mt-12 border-2 border-purple-200 bg-purple-50">
+          <CardContent className="p-6">
+            <h3 className="text-lg font-bold text-gray-900 mb-4">Your Progress</h3>
+            <div className="flex items-center gap-4">
+              <div className="flex-1 bg-gray-200 rounded-full h-4">
+                <div
+                  className="bg-linear-to-r from-[#9810FA] to-[#7F22FE] h-4 rounded-full transition-all"
+                  style={{ width: `${(completedLessons.length / allLessons.length) * 100}%` }}
+                ></div>
+              </div>
+              <span className="font-bold text-gray-900">{completedLessons.length}/{allLessons.length}</span>
+            </div>
+            <p className="text-sm text-gray-600 mt-2">
+              {completedLessons.length === 0
+                ? 'Start your first lesson!'
+                : completedLessons.length === allLessons.length
+                ? '🏆 You completed all lessons!'
+                : `${allLessons.length - completedLessons.length} lessons remaining`}
+            </p>
+          </CardContent>
+        </Card>
       </main>
     </div>
   );
