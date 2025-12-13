@@ -227,7 +227,7 @@ export default function Home() {
                           </div>
                         </div>
                         <Button size="sm" className="bg-[#00C950] hover:bg-[#00B048] text-white">
-                          Start
+                          <Link href="/learning"> Start</Link>
                         </Button>
                       </div>
                     </div>
