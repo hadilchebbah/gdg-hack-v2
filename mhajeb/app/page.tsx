@@ -368,7 +368,7 @@ export default function Home() {
               variant="outline"
               className="border-white text-white hover:bg-white/10"
             >
-              Learn More
+              <Link href="/learning"> Learn More</Link>
             </Button>
           </div>
         </div>
