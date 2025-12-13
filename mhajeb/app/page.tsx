@@ -360,7 +360,7 @@ export default function Home() {
               size="lg"
               className="bg-white text-[#8200DB] hover:bg-gray-50 font-semibold"
             >
-              Start Learning Now
+              <Link href="/learning"> Start learning now</Link>
               <ArrowRight className="ml-2 w-5 h-5" />
             </Button>
             <Button 
