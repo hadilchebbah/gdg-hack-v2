@@ -258,13 +258,15 @@ export default function LearningDashboard() {
 
                     {/* Action Button */}
                     {!lesson.locked ? (
-                      <Button
-                        size="sm"
-                        className="w-full bg-linear-to-r from-[#9810FA] to-[#7F22FE] text-white gap-2"
-                      >
-                        <ArrowRight className="w-4 h-4" />
-                        Start Learning
-                      </Button>
+                      <Link href={`/learning/${lesson.id}`} className="block">
+                        <Button
+                          size="sm"
+                          className="w-full bg-linear-to-r from-[#9810FA] to-[#7F22FE] text-white gap-2"
+                        >
+                          <ArrowRight className="w-4 h-4" />
+                          Start Learning
+                        </Button>
+                      </Link>
                     ) : (
                       <button
                         disabled
