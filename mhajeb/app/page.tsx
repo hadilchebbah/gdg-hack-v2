@@ -1,144 +1,78 @@
 'use client';
 
-import { Sparkles, Trophy, ArrowRight, Menu, X, MessageCircle, Mail, Phone } from "lucide-react";
+import { ArrowRight, MessageCircle, Mail, Phone, Sparkles, Trophy } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { useState } from "react";
 import Link from "next/link";
+import { useLanguage } from "@/lib/language-context";
+import { translations } from "@/lib/translations";
+import { Navigation } from "@/components/navigation";
+
+type FAQ = {
+  q?: string;
+  question?: string;
+  a?: string;
+  answer?: string;
+};
 
 export default function Home() {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-
-  const faqs = [
-    {
-      id: "what-is",
-      question: "What is Structura?",
-      answer: "Structura is a gamified learning platform that helps you master algorithms and data structures through interactive games, challenges, and real-world scenarios. It's designed to make complex programming concepts fun and easy to understand."
-    },
-    {
-      id: "levels",
-      question: "How does the leveling system work?",
-      answer: "Progress through 7+ levels, from Beginner to Algorithm Professional. Each level contains multiple challenges and mini-games. Earn stars by completing challenges, and unlock new levels as you advance. The more stars you earn, the higher your rank!"
-    },
-    {
-      id: "challenges",
-      question: "What types of challenges are available?",
-      answer: "We offer various challenge types including Multiple Choice Questions (QCM), Fill-in-the-Blank, Drag and Drop, Sequence Ordering, Match Pairs/Flashcards, Typing-Based Coding Missions, and Fix-the-Mistake challenges."
-    },
-    {
-      id: "beginners",
-      question: "Do I need programming experience?",
-      answer: "Absolutely not! Structura starts with Level 0: Intro to Algorithms, which uses everyday examples like recipes to explain algorithmic thinking. The platform progressively introduces more complex concepts, making it perfect for complete beginners."
-    },
-    {
-      id: "progress",
-      question: "Can I track my progress?",
-      answer: "Yes! Track your stars earned, levels completed, and overall rank. You can see detailed analytics of your learning journey and identify areas where you excel or need more practice."
-    },
-    {
-      id: "certificate",
-      question: "Will I get a certificate?",
-      answer: "Upon completing levels and reaching milestones, you'll earn certificates that showcase your expertise in algorithms and data structures. These can be shared on your professional profiles."
-    }
-  ];
+  const { language, isRTL } = useLanguage();
+  const t = translations[language];
 
   const features = [
     {
       icon: "🎮",
-      title: "Interactive Learning",
-      description: "Learn by doing with hands-on mini-games and interactive challenges"
+      title: t.landing.features.dragDrop.title,
+      description: t.landing.features.dragDrop.description
     },
     {
       icon: "🏆",
-      title: "Gamified Progress",
-      description: "Earn stars, unlock levels, and climb the ranks from Beginner to Professional"
+      title: t.landing.features.progress.title,
+      description: t.landing.features.progress.description
     },
     {
-      icon: "🎯",
-      title: "Real-World Examples",
-      description: "Understand algorithms through everyday analogies and practical scenarios"
+      icon: "⚡",
+      title: t.landing.features.gamified.title,
+      description: t.landing.features.gamified.description
     }
   ];
 
   const aboutItems = [
     {
       icon: "💡",
-      title: "Interactive Learning",
-      description: "Our platform uses game mechanics to make complex concepts accessible and engaging for learners of all levels."
+      title: t.landing.features.interactive.title,
+      description: t.landing.features.interactive.description
     },
     {
       icon: "📊",
-      title: "Gamified Progression",
-      description: "Track your growth with detailed analytics, achievements, and level progression."
+      title: t.landing.features.progress.title,
+      description: t.landing.features.progress.description
     },
     {
       icon: "📜",
-      title: "Get Certified",
-      description: "Complete levels and earn certificates to showcase your algorithmic expertise."
+      title: t.landing.features.visual.title,
+      description: t.landing.features.visual.description
     },
     {
       icon: "⚡",
-      title: "Real Applications",
-      description: "Apply algorithms to real-world scenarios through diverse challenges and projects."
+      title: t.landing.features.mobile.title,
+      description: t.landing.features.mobile.description
     }
   ];
 
+  const faqs = t.landing.faq.questions.map((q: FAQ, idx: number) => ({
+    id: `faq-${idx}`,
+    q: q.question || q.q || '',
+    a: q.answer || q.a || ''
+  }));
+
   return (
-    <div className="min-h-screen bg-linear-to-br from-[#EEF2FF] via-[#FAF5FF] to-[#FDF2F8]">
-      {/* Navbar */}
-      <nav className="sticky top-0 z-50 bg-white/80 backdrop-blur-lg border-b border-gray-100">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4">
-          <div className="flex items-center justify-between">
-            {/* Logo */}
-            <div className="flex items-center gap-2 sm:gap-3">
-              <div className="bg-linear-to-br from-[#9810FA] to-[#7F22FE] rounded-lg p-2">
-                <Sparkles className="w-5 h-5 text-white" />
-              </div>
-              <div className="hidden sm:block">
-                <h2 className="text-base sm:text-lg font-semibold text-[#1E2939]">Structura</h2>
-                <p className="text-xs text-[#6E11B0]">Algorithm Adventure</p>
-              </div>
-            </div>
-
-            {/* Desktop Navigation */}
-            <div className="hidden md:flex items-center gap-8">
-              <a href="#home" className="text-sm text-[#364153] hover:text-[#9810FA] transition-colors">Home</a>
-              <a href="#features" className="text-sm text-[#364153] hover:text-[#9810FA] transition-colors">Features</a>
-              <a href="#about" className="text-sm text-[#364153] hover:text-[#9810FA] transition-colors">About</a>
-              <a href="#faq" className="text-sm text-[#364153] hover:text-[#9810FA] transition-colors">FAQ</a>
-              <a href="#contact" className="text-sm text-[#364153] hover:text-[#9810FA] transition-colors">Contact</a>
-              <Button size="sm" className="bg-linear-to-r from-[#9810FA] to-[#7F22FE] hover:opacity-90">
-                Start Now
-              </Button>
-            </div>
-
-            {/* Mobile Menu Button */}
-            <button 
-              className="md:hidden text-[#1E2939] p-2"
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            >
-              {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-            </button>
-          </div>
-
-          {/* Mobile Menu */}
-          {mobileMenuOpen && (
-            <div className="md:hidden pt-4 pb-2 flex flex-col gap-2 border-t border-gray-200 mt-4">
-              <a href="#home" className="text-sm text-[#364153] hover:text-[#9810FA] py-2 px-2">Home</a>
-              <a href="#features" className="text-sm text-[#364153] hover:text-[#9810FA] py-2 px-2">Features</a>
-              <a href="#about" className="text-sm text-[#364153] hover:text-[#9810FA] py-2 px-2">About</a>
-              <a href="#faq" className="text-sm text-[#364153] hover:text-[#9810FA] py-2 px-2">FAQ</a>
-              <a href="#contact" className="text-sm text-[#364153] hover:text-[#9810FA] py-2 px-2">Contact</a>
-              <Button size="sm" className="bg-linear-to-r from-[#9810FA] to-[#7F22FE] hover:opacity-90 w-full mt-2">    
-                Start Now
-              </Button>
-            </div>
-          )}
-        </div>
-      </nav>
+    <div className={`min-h-screen bg-linear-to-br from-[#EEF2FF] via-[#FAF5FF] to-[#FDF2F8] ${isRTL ? 'rtl' : 'ltr'}`}>
+      {/* Navigation */}
+      <Navigation />
 
       {/* Hero Section */}
       <section id="home" className="relative overflow-hidden bg-linear-to-br from-[#9810FA] via-[#8B15F0] to-[#7F22FE] pt-12 pb-20 sm:pt-20 sm:pb-28">
@@ -156,15 +90,15 @@ export default function Home() {
 
               <div className="space-y-3">
                 <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold leading-tight">
-                  Master Algorithms Through
+                  {t.landing.tagline.split('Through')[0]}
                 </h1>
                 <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-[#FFDF20]">
-                  Gaming Experience
+                  {t.landing.tagline.split('Through')[1]}
                 </h2>
               </div>
 
               <p className="text-purple-100 text-sm sm:text-base leading-relaxed max-w-md">
-                Transform your coding journey with gamified lessons, interactive challenges, and real-world scenarios. Learn algorithms and data structures the fun way!
+                {t.landing.description}
               </p>
 
               <div className="flex flex-col sm:flex-row gap-3">
@@ -172,7 +106,7 @@ export default function Home() {
                   size="lg"
                   className="bg-white text-[#8200DB] hover:bg-gray-50 font-semibold" 
                 >
-                  <Link href="/learning">Start Learning Now</Link>
+                  <Link href="/learning">{t.landing.startLearning}</Link>
                   <ArrowRight className="ml-2 w-5 h-5" />
                 </Button>
                 <Button 
@@ -180,23 +114,23 @@ export default function Home() {
                   variant="outline"
                   className="border-white text-white hover:bg-white/10"
                 >
-                  <Link href="/learning"> Watch Demo</Link>
+                  <Link href="/interactive">{t.landing.tryInteractiveDemo}</Link>
                 </Button>
               </div>
 
               {/* Stats */}
               <div className="grid grid-cols-3 gap-4 sm:gap-6 pt-4 sm:pt-8 border-t border-white/20">
                 <div>
-                  <p className="text-2xl sm:text-3xl font-bold">7+</p>
-                  <p className="text-purple-200 text-xs sm:text-sm">Levels</p>
+                  <p className="text-2xl sm:text-3xl font-bold">10+</p>
+                  <p className="text-purple-200 text-xs sm:text-sm">{t.landing.stats.algorithms}</p>
                 </div>
                 <div>
-                  <p className="text-2xl sm:text-3xl font-bold">20+</p>
-                  <p className="text-purple-200 text-xs sm:text-sm">Mini-games</p>
+                  <p className="text-2xl sm:text-3xl font-bold">4</p>
+                  <p className="text-purple-200 text-xs sm:text-sm">{t.landing.stats.lessons}</p>
                 </div>
                 <div>
-                  <p className="text-2xl sm:text-3xl font-bold">100+</p>
-                  <p className="text-purple-200 text-xs sm:text-sm">Challenges</p>
+                  <p className="text-2xl sm:text-3xl font-bold">1000+</p>
+                  <p className="text-purple-200 text-xs sm:text-sm">{t.landing.stats.students}</p>
                 </div>
               </div>
             </div>
@@ -207,7 +141,7 @@ export default function Home() {
               <Card className="bg-white/10 backdrop-blur-xl border-white/20 shadow-2xl">
                 <CardContent className="p-6">
                   <div className="flex items-center justify-between mb-6">
-                    <h3 className="text-white text-lg font-semibold">Your Journey</h3>
+                    <h3 className="text-white text-lg font-semibold">{t.learning.yourProgress}</h3>
                     <Trophy className="w-7 h-7 text-[#FFDF20]" />
                   </div>
 
@@ -219,7 +153,7 @@ export default function Home() {
                           <span className="text-xl">🎯</span>
                         </div>
                         <div className="flex-1">
-                          <p className="text-[#1E2939] text-sm font-semibold">Intro to Algorithms</p>
+                          <p className="text-[#1E2939] text-sm font-semibold">{t.lessons.title}</p>
                           <div className="flex gap-1 mt-2">
                             <span>⭐</span>
                             <span>⭐</span>
@@ -227,7 +161,7 @@ export default function Home() {
                           </div>
                         </div>
                         <Button size="sm" className="bg-[#00C950] hover:bg-[#00B048] text-white">
-                          <Link href="/learning"> Start</Link>
+                          <Link href="/learning">Start</Link>
                         </Button>
                       </div>
                     </div>
@@ -239,7 +173,7 @@ export default function Home() {
                           <span className="text-xl">📦</span>
                         </div>
                         <div className="flex-1">
-                          <p className="text-white/70 text-sm font-semibold">Variables & Types</p>
+                          <p className="text-white/70 text-sm font-semibold">Locked</p>
                           <div className="flex gap-1 mt-2 text-white/50">
                             <span>☆</span>
                             <span>☆</span>
@@ -258,7 +192,7 @@ export default function Home() {
                           <span className="text-xl">🔀</span>
                         </div>
                         <div className="flex-1">
-                          <p className="text-white/70 text-sm font-semibold">Conditions</p>
+                          <p className="text-white/70 text-sm font-semibold">Algorithms</p>
                           <div className="flex gap-1 mt-2 text-white/50">
                             <span>☆</span>
                             <span>☆</span>
@@ -282,8 +216,8 @@ export default function Home() {
       <section id="features" className="py-16 sm:py-20 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="text-center mb-12">
-            <h2 className="text-3xl sm:text-4xl font-bold text-[#1E2939] mb-4">Why Choose Structura?</h2>
-            <p className="text-[#364153] max-w-2xl mx-auto">Interactive, gamified learning that makes mastering algorithms fun and engaging</p>
+            <h2 className="text-3xl sm:text-4xl font-bold text-[#1E2939] mb-4">{t.landing.about.title}</h2>
+            <p className="text-[#364153] max-w-2xl mx-auto">{t.landing.about.missionText}</p>
           </div>
           
           <div className="grid md:grid-cols-3 gap-6 sm:gap-8">
@@ -304,8 +238,8 @@ export default function Home() {
       <section id="about" className="py-16 sm:py-20 bg-linear-to-br from-purple-50 to-pink-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="text-center mb-12">
-            <h2 className="text-3xl sm:text-4xl font-bold text-[#1E2939] mb-3">About Structura</h2>
-            <p className="text-[#364153] max-w-2xl mx-auto">A comprehensive gamified learning platform designed to make algorithms and data structures engaging and intuitive</p>
+            <h2 className="text-3xl sm:text-4xl font-bold text-[#1E2939] mb-3">{t.landing.about.title}</h2>
+            <p className="text-[#364153] max-w-2xl mx-auto">{t.landing.about.missionText}</p>
           </div>
 
           <div className="grid md:grid-cols-2 gap-6 sm:gap-8">
@@ -326,18 +260,18 @@ export default function Home() {
       <section id="faq" className="py-16 sm:py-20 bg-white">
         <div className="max-w-4xl mx-auto px-4 sm:px-6">
           <div className="text-center mb-12">
-            <h2 className="text-3xl sm:text-4xl font-bold text-[#1E2939] mb-3">Frequently Asked Questions</h2>
+            <h2 className="text-3xl sm:text-4xl font-bold text-[#1E2939] mb-3">{t.landing.faq.title}</h2>
             <p className="text-[#364153]">Everything you need to know about Structura</p>
           </div>
           
           <Accordion type="single" collapsible className="space-y-4">
-            {faqs.map((faq) => (
+            {faqs.map((faq: { id: string; q: string; a: string }) => (
               <AccordionItem key={faq.id} value={faq.id} className="border border-gray-200 rounded-lg px-6">
                 <AccordionTrigger className="text-lg text-[#1E2939] font-semibold py-4 hover:text-[#9810FA]">
-                  {faq.question}
+                  {faq.q}
                 </AccordionTrigger>
                 <AccordionContent className="text-[#4A5565] pb-4">
-                  {faq.answer}
+                  {faq.a}
                 </AccordionContent>
               </AccordionItem>
             ))}
@@ -351,30 +285,30 @@ export default function Home() {
         <div className="absolute bottom-0 right-0 w-96 h-96 bg-white/5 rounded-full blur-3xl" />
         
         <div className="max-w-4xl mx-auto px-4 sm:px-6 text-center relative z-10">
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-white mb-4 sm:mb-6">Ready to Start Your Journey?</h2>
+          <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-white mb-4 sm:mb-6">{t.landing.cta.title}</h2>
           <p className="text-purple-100 text-base sm:text-lg mb-8 max-w-2xl mx-auto">
-            Join thousands of learners mastering algorithms through interactive gaming experiences
+            {t.landing.cta.subtitle}
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Button 
               size="lg"
               className="bg-white text-[#8200DB] hover:bg-gray-50 font-semibold"
             >
-              <Link href="/learning"> Start learning now</Link>
+              <Link href="/learning">{t.landing.startLearning}</Link>
               <ArrowRight className="ml-2 w-5 h-5" />
             </Button>
             <Button 
               size="lg"
               className="bg-[#FFDF20] text-gray-900 hover:bg-yellow-300 font-semibold"
             >
-              <Link href="/interactive"> Try Interactive Demo</Link>
+              <Link href="/interactive">{t.landing.tryInteractiveDemo}</Link>
             </Button>
             <Button 
               size="lg"
               variant="outline"
               className="border-white text-white hover:bg-white/10"
             >
-              <Link href="/learning"> Learn More</Link>
+              <Link href="/learning">{t.landing.cta.learnMore}</Link>
             </Button>
           </div>
         </div>
@@ -384,8 +318,8 @@ export default function Home() {
       <section id="contact" className="py-16 sm:py-20 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="text-center mb-12">
-            <h2 className="text-3xl sm:text-4xl font-bold text-[#1E2939] mb-4">Get in Touch</h2>
-            <p className="text-[#364153] max-w-2xl mx-auto">Have questions or feedback? We&apos;d love to hear from you!</p>
+            <h2 className="text-3xl sm:text-4xl font-bold text-[#1E2939] mb-4">{t.landing.contact.title}</h2>
+            <p className="text-[#364153] max-w-2xl mx-auto">{t.landing.contact.subtitle}</p>
           </div>
 
           <div className="grid md:grid-cols-3 gap-8 mb-12">
@@ -396,7 +330,7 @@ export default function Home() {
                   <div className="bg-linear-to-br from-[#9810FA] to-[#7F22FE] rounded-lg p-3">
                     <Mail className="w-6 h-6 text-white" />
                   </div>
-                  <h3 className="text-lg font-semibold text-[#1E2939]">Email</h3>
+                  <h3 className="text-lg font-semibold text-[#1E2939]">{t.landing.contact.email}</h3>
                 </div>
                 <p className="text-[#364153] mb-2">contact@structura.com</p>
                 <p className="text-sm text-[#6E11B0]">support@structura.com</p>
@@ -409,10 +343,10 @@ export default function Home() {
                   <div className="bg-linear-to-br from-orange-400 to-orange-600 rounded-lg p-3">
                     <MessageCircle className="w-6 h-6 text-white" />
                   </div>
-                  <h3 className="text-lg font-semibold text-[#1E2939]">Support</h3>
+                  <h3 className="text-lg font-semibold text-[#1E2939]">{t.landing.contact.support}</h3>
                 </div>
-                <p className="text-[#364153] mb-2">Our support team typically responds within 24 hours</p>
-                <p className="text-sm text-[#6E11B0]">Available 24/7</p>
+                <p className="text-[#364153] mb-2">{t.landing.contact.supportText}</p>
+                <p className="text-sm text-[#6E11B0]">{t.landing.contact.available}</p>
               </CardContent>
             </Card>
 
@@ -422,12 +356,12 @@ export default function Home() {
                   <div className="bg-linear-to-br from-green-500 to-emerald-600 rounded-lg p-3">
                     <Phone className="w-6 h-6 text-white" />
                   </div>
-                  <h3 className="text-lg font-semibold text-[#1E2939]">Quick Tips</h3>
+                  <h3 className="text-lg font-semibold text-[#1E2939]">{t.landing.contact.tips}</h3>
                 </div>
                 <ul className="text-sm text-[#364153] space-y-1">
-                  <li>• Check our FAQ section for common questions</li>
-                  <li>• Include specific details about your question</li>
-                  <li>• We welcome feedback and suggestions!</li>
+                  <li>• {t.landing.contact.tip1}</li>
+                  <li>• {t.landing.contact.tip2}</li>
+                  <li>• {t.landing.contact.tip3}</li>
                 </ul>
               </CardContent>
             </Card>
@@ -440,36 +374,36 @@ export default function Home() {
                 <form className="space-y-6">
                   <div className="grid md:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-sm font-medium text-[#1E2939] mb-2">Name</label>
+                      <label className="block text-sm font-medium text-[#1E2939] mb-2">{t.landing.contact.name}</label>
                       <Input 
                         type="text" 
-                        placeholder="Your name"
+                        placeholder={t.landing.contact.namePlaceholder}
                         className="w-full px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#9810FA] focus:border-transparent"
                       />
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-[#1E2939] mb-2">Email</label>
+                      <label className="block text-sm font-medium text-[#1E2939] mb-2">{t.landing.contact.email}</label>
                       <Input 
                         type="email" 
-                        placeholder="your@email.com"
+                        placeholder={t.landing.contact.emailPlaceholder}
                         className="w-full px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#9810FA] focus:border-transparent"
                       />
                     </div>
                   </div>
                   
                   <div>
-                    <label className="block text-sm font-medium text-[#1E2939] mb-2">Subject</label>
+                    <label className="block text-sm font-medium text-[#1E2939] mb-2">{t.landing.contact.subject}</label>
                     <Input 
                       type="text" 
-                      placeholder="What is this about?"
+                      placeholder={t.landing.contact.subjectPlaceholder}
                       className="w-full px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#9810FA] focus:border-transparent"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-[#1E2939] mb-2">Message</label>
+                    <label className="block text-sm font-medium text-[#1E2939] mb-2">{t.landing.contact.message}</label>
                     <Textarea 
-                      placeholder="Your message..."
+                      placeholder={t.landing.contact.messagePlaceholder}
                       rows={5}
                       className="w-full px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#9810FA] focus:border-transparent resize-none"
                     />
@@ -479,7 +413,7 @@ export default function Home() {
                     className="w-full bg-linear-to-r from-[#9810FA] to-[#7F22FE] hover:opacity-90 font-semibold text-white py-6"
                   >
                     <MessageCircle className="mr-2 w-5 h-5" />
-                    Send Message
+                    {t.landing.contact.sendMessage}
                   </Button>
                 </form>
               </CardContent>
@@ -500,39 +434,39 @@ export default function Home() {
                 </div>
                 <div>
                   <h3 className="font-semibold text-sm sm:text-base">Structura</h3>
-                  <p className="text-xs text-purple-200">Algorithm Adventure</p>
+                  <p className="text-xs text-purple-200">{t.landing.footer.tagline}</p>
                 </div>
               </div>
               <p className="text-purple-100 text-sm">
-                Master algorithms through interactive games and challenges.
+                {t.landing.footer.description}
               </p>
             </div>
 
             {/* Product */}
             <div>
-              <h4 className="font-semibold mb-4 text-sm sm:text-base">Product</h4>
+              <h4 className="font-semibold mb-4 text-sm sm:text-base">{t.landing.footer.product}</h4>
               <div className="space-y-2 text-sm">
-                <a href="#home" className="text-purple-100 hover:text-white transition-colors block">Features</a>
-                <a href="#about" className="text-purple-100 hover:text-white transition-colors block">About Us</a>
-                <a href="#faq" className="text-purple-100 hover:text-white transition-colors block">FAQ</a>
-                <Link href={"/"} className="text-purple-100 hover:text-white transition-colors block">Pricing</Link>
+                <a href="#home" className="text-purple-100 hover:text-white transition-colors block">{t.landing.footer.features}</a>
+                <a href="#about" className="text-purple-100 hover:text-white transition-colors block">{t.landing.footer.about}</a>
+                <a href="#faq" className="text-purple-100 hover:text-white transition-colors block">{t.landing.footer.faq}</a>
+                <Link href={"/"} className="text-purple-100 hover:text-white transition-colors block">{t.landing.footer.pricing}</Link>
               </div>
             </div>
 
             {/* Resources */}
             <div>
-              <h4 className="font-semibold mb-4 text-sm sm:text-base">Resources</h4>
+              <h4 className="font-semibold mb-4 text-sm sm:text-base">{t.landing.footer.resources}</h4>
               <div className="space-y-2 text-sm">
-                <Link href={"/"} className="text-purple-100 hover:text-white transition-colors block">Documentation</Link>
-                <Link href={"/"} className="text-purple-100 hover:text-white transition-colors block">Blog</Link>
-                <Link href={"/"} className="text-purple-100 hover:text-white transition-colors block">Community</Link>
-                <a href="#contact" className="text-purple-100 hover:text-white transition-colors block">Support</a>
+                <Link href={"/"} className="text-purple-100 hover:text-white transition-colors block">{t.landing.footer.documentation}</Link>
+                <Link href={"/"} className="text-purple-100 hover:text-white transition-colors block">{t.landing.footer.blog}</Link>
+                <Link href={"/"} className="text-purple-100 hover:text-white transition-colors block">{t.landing.footer.community}</Link>
+                <a href="#contact" className="text-purple-100 hover:text-white transition-colors block">{t.landing.footer.support}</a>
               </div>
             </div>
 
             {/* Connect */}
             <div>
-              <h4 className="font-semibold mb-4 text-sm sm:text-base">Connect</h4>
+              <h4 className="font-semibold mb-4 text-sm sm:text-base">{t.landing.footer.connect}</h4>
               <p className="text-purple-100 text-sm mb-4">contact@structura.com</p>
               <div className="flex gap-3">
                 <button className="bg-[#9810FA] p-2 rounded-lg hover:opacity-80 transition-opacity hover:bg-[#8200DB]">
@@ -556,11 +490,11 @@ export default function Home() {
 
           <div className="border-t border-purple-700 pt-8 flex flex-col sm:flex-row justify-between items-center gap-4">
             <p className="text-purple-200 text-sm">
-              © 2024 Structura. All rights reserved.
+              © 2024 {t.landing.footer.copyright}
             </p>
             <div className="flex gap-6 text-sm">
-              <Link href={"/"} className="text-purple-200 hover:text-white transition-colors">Privacy Policy</Link>
-              <Link href={"/"} className="text-purple-200 hover:text-white transition-colors">Terms of Service</Link>
+              <Link href={"/"} className="text-purple-200 hover:text-white transition-colors">{t.landing.footer.privacy}</Link>
+              <Link href={"/"} className="text-purple-200 hover:text-white transition-colors">{t.landing.footer.terms}</Link>
             </div>
           </div>
         </div>
